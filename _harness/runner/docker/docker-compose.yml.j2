@@ -77,6 +77,11 @@ services:
       # These keys are for any supported external services
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
 
+      # Azure OpenAI credentials (for AD token auth via LiteLLM)
+      AZURE_AD_TOKEN: ${AZURE_AD_TOKEN:-}
+      AZURE_API_BASE: ${AZURE_API_BASE:-}
+      AZURE_API_VERSION: ${AZURE_API_VERSION:-}
+
       # Suppress LiteLLM completion logs (model=...; provider=...)
       LITELLM_LOG: ${LITELLM_LOG:-WARNING}
       PYTHONUNBUFFERED: "1"

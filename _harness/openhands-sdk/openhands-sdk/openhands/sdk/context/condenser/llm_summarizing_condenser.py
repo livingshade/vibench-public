@@ -334,7 +334,31 @@ class LLMSummarizingCondenser(RollingCondenser):
                 "threshold."
             )
 
-        return self._generate_condensation(
+        # Compute context tokens before condensation for tracking
+        context_before = 0
+        if agent_llm:
+            from openhands.sdk.context.condenser.utils import (
+                get_total_token_count,
+            )
+            try:
+                context_before = get_total_token_count(view.events, agent_llm)
+            except Exception:
+                pass
+
+        condensation = self._generate_condensation(
             forgotten_events=forgotten_events,
             summary_offset=summary_offset,
         )
+
+        # Log compaction event for tracking
+        reasons = self.get_condensation_reasons(view, agent_llm)
+        reason_str = ",".join(r.value for r in reasons)
+        print(
+            f"COMPACTION_EVENT events_condensed={len(forgotten_events)} "
+            f"total_events={len(view)} "
+            f"context_tokens_before={context_before} "
+            f"reason={reason_str}",
+            flush=True,
+        )
+
+        return condensation

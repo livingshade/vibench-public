@@ -10,12 +10,40 @@ from openhands.sdk.logger import get_logger
 logger = get_logger(__name__)
 
 
+class CompactionEvent(BaseModel):
+    """Record of a single compaction (condensation) event."""
+
+    timestamp: float = Field(description="Unix timestamp when compaction occurred")
+    events_condensed: int = Field(
+        default=0, description="Number of events that were condensed"
+    )
+    context_tokens_before: int = Field(
+        default=0, description="Context tokens before compaction"
+    )
+    context_tokens_after: int = Field(
+        default=0, description="Context tokens after compaction"
+    )
+    reason: str = Field(
+        default="", description="Reason for compaction (tokens/events/request)"
+    )
+
+
 class ConversationStats(BaseModel):
     """Track per-LLM usage metrics observed during conversations."""
 
     usage_to_metrics: dict[str, Metrics] = Field(
         default_factory=dict,
         description="Active usage metrics tracked by the registry.",
+    )
+
+    compaction_events: list[CompactionEvent] = Field(
+        default_factory=list,
+        description="List of compaction events that occurred during the run.",
+    )
+
+    peak_context_tokens: int = Field(
+        default=0,
+        description="Peak context (prompt) tokens observed across all LLM calls.",
     )
 
     _restored_usage_ids: set[str] = PrivateAttr(default_factory=set)
@@ -83,3 +111,28 @@ class ConversationStats(BaseModel):
         # Usage is new, track its metrics
         if usage_id not in self.usage_to_metrics and llm.metrics:
             self.usage_to_metrics[usage_id] = llm.metrics
+
+    def record_compaction(
+        self,
+        events_condensed: int,
+        context_tokens_before: int,
+        context_tokens_after: int,
+        reason: str = "",
+    ) -> None:
+        """Record a compaction (condensation) event."""
+        import time
+
+        self.compaction_events.append(
+            CompactionEvent(
+                timestamp=time.time(),
+                events_condensed=events_condensed,
+                context_tokens_before=context_tokens_before,
+                context_tokens_after=context_tokens_after,
+                reason=reason,
+            )
+        )
+
+    def update_peak_context(self, context_tokens: int) -> None:
+        """Update peak context tokens if the new value is higher."""
+        if context_tokens > self.peak_context_tokens:
+            self.peak_context_tokens = context_tokens

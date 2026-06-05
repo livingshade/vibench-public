@@ -56,6 +56,9 @@ class TokenUsage(BaseModel):
     per_turn_token: int = Field(
         default=0, ge=0, description="Per turn tokens must be non-negative"
     )
+    peak_context_tokens: int = Field(
+        default=0, ge=0, description="Peak context (prompt) tokens across all calls"
+    )
     response_id: str = Field(default="")
 
     def __add__(self, other: "TokenUsage") -> "TokenUsage":
@@ -69,6 +72,9 @@ class TokenUsage(BaseModel):
             reasoning_tokens=self.reasoning_tokens + other.reasoning_tokens,
             context_window=max(self.context_window, other.context_window),
             per_turn_token=other.per_turn_token,
+            peak_context_tokens=max(
+                self.peak_context_tokens, other.peak_context_tokens
+            ),
             response_id=self.response_id,
         )
 
@@ -180,6 +186,7 @@ class Metrics(MetricsSnapshot):
             reasoning_tokens=reasoning_tokens,
             context_window=context_window,
             per_turn_token=per_turn_token,
+            peak_context_tokens=prompt_tokens,
             response_id=response_id,
         )
         self.token_usages.append(usage)
@@ -194,6 +201,7 @@ class Metrics(MetricsSnapshot):
             reasoning_tokens=reasoning_tokens,
             context_window=context_window,
             per_turn_token=per_turn_token,
+            peak_context_tokens=prompt_tokens,
             response_id="",
         )
         if self.accumulated_token_usage is None:

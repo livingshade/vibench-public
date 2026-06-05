@@ -513,7 +513,7 @@ class LLM(BaseModel, RetryMixin, NonNativeToolCallingMixin):
 
         # Azure default version
         if model_val.startswith("azure") and not d.get("api_version"):
-            d["api_version"] = "2024-12-01-preview"
+            d["api_version"] = "2025-03-01-preview"
 
         # Provider rewrite: openhands/* -> litellm_proxy/*
         if model_val.startswith("openhands/"):
@@ -1143,6 +1143,16 @@ class LLM(BaseModel, RetryMixin, NonNativeToolCallingMixin):
         # to reject the request with an "Invalid API Key format" error.
         # For IAM/SigV4 auth (the default Bedrock path), do not forward api_key.
         if api_key_value is not None and self._infer_litellm_provider() == "bedrock":
+            return None
+
+        # For Azure models with AD token auth, do not forward api_key so that
+        # LiteLLM uses the AZURE_AD_TOKEN env var for Bearer token auth instead
+        # of treating api_key as a subscription key in the api-key header.
+        if (
+            api_key_value is not None
+            and self._infer_litellm_provider() == "azure"
+            and os.environ.get("AZURE_AD_TOKEN")
+        ):
             return None
 
         return api_key_value

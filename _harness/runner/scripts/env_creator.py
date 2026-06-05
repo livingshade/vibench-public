@@ -22,6 +22,8 @@ def get_env_dict(model_name: str = "Sonnet_4.5") -> dict:
     gemini_key = os.environ.get("GEMINI_API_KEY", "")
     fireworks_api_key = os.environ.get("FIREWORKS_AI_API_KEY", "")
     inception_api_key = os.environ.get("INCEPTION_API_KEY", "")
+    azure_ad_token = os.environ.get("AZURE_AD_TOKEN", "")
+    azure_api_base = os.environ.get("AZURE_API_BASE", "")
     model_configs = {
         "Sonnet_4.5": {
             "AGENT_LLM_MODEL": "anthropic/claude-sonnet-4-5-20250929",
@@ -220,7 +222,18 @@ def get_env_dict(model_name: str = "Sonnet_4.5") -> dict:
             "AGENT_LLM_REASONING_EFFORT": "high",
             "AGENT_LLM_MAX_OUTPUT_TOKENS": "128000",
             "EFFECTIVE_CONTEXT_WINDOW": "202752",
-        }
+        },
+        "azure_gpt_5.4": {
+            "AGENT_LLM_MODEL": "azure/gpt-5.4",
+            "AGENT_LLM_API_KEY": azure_ad_token,
+            "AGENT_LLM_ENDPOINT": azure_api_base,
+            "AGENT_LLM_TOOLS": "TerminalTool,ApplyPatchTool,TaskTrackerTool",
+            "AGENT_LLM_MAX_OUTPUT_TOKENS": "128000",
+            "EFFECTIVE_CONTEXT_WINDOW": "128000",
+            "AZURE_API_VERSION": "2025-03-01-preview",
+            "AZURE_AD_TOKEN": azure_ad_token,
+            "AZURE_API_BASE": azure_api_base,
+        },
     }
 
     if model_name not in model_configs:
@@ -244,6 +257,23 @@ def get_env_dict(model_name: str = "Sonnet_4.5") -> dict:
         "AGENT_EVALUATION_COMPRESSION_LLM_MODEL": "anthropic/claude-haiku-4-5",
         "AGENT_EVALUATION_COMPRESSION_LLM_API_KEY": anthropic_api_key,
     }
+
+    # Override seeding/evaluation to use Azure OpenAI when Azure credentials are available
+    if azure_ad_token and azure_api_base:
+        additional_config.update({
+            "AGENT_SEEDING_LLM_API_KEY": azure_ad_token,
+            "AGENT_SEEDING_LLM_MODEL": "azure/gpt-5.4",
+            "AGENT_SEEDING_LLM_ENDPOINT": azure_api_base,
+            "AGENT_EVALUATION_LLM_API_KEY": azure_ad_token,
+            "AGENT_EVALUATION_LLM_MODEL": "azure/gpt-5.4",
+            "AGENT_EVALUATION_LLM_ENDPOINT": azure_api_base,
+            "AGENT_EVALUATION_COMPRESSION_LLM_MODEL": "azure/gpt-5.4",
+            "AGENT_EVALUATION_COMPRESSION_LLM_API_KEY": azure_ad_token,
+            "AGENT_EVALUATION_COMPRESSION_LLM_ENDPOINT": azure_api_base,
+            "AZURE_API_VERSION": "2025-03-01-preview",
+            "AZURE_AD_TOKEN": azure_ad_token,
+            "AZURE_API_BASE": azure_api_base,
+        })
 
     # Merge model config with additional config
     env_dict = {**model_config, **additional_config}
