@@ -28,6 +28,7 @@ from openhands.sdk import Agent
 from environment import setup_environment, AgentEnvironmentConfig
 from tools import register_tools, get_tools
 from models import SEQUENTIAL_BUILDING
+from telemetry import TelemetryTracker
 
 
 def get_main_llm(environment: AgentEnvironmentConfig, usage_id: str) -> LLM:
@@ -151,4 +152,9 @@ if __name__ == "__main__":
     )
 
     conversation.send_message(_build_turn_message(turn_index, role, prd_text))
+
+    tracker = TelemetryTracker()
+    tracker.start()
     conversation.run()
+    tracker.stop()
+    tracker.dump(conversation)

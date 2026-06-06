@@ -234,6 +234,18 @@ def get_env_dict(model_name: str = "Sonnet_4.5") -> dict:
             "AZURE_AD_TOKEN": azure_ad_token,
             "AZURE_API_BASE": azure_api_base,
         },
+        "azure_gpt_5.4_pro": {
+            "AGENT_LLM_MODEL": "azure/gpt-5.4-pro",
+            "AGENT_LLM_API_KEY": azure_ad_token,
+            "AGENT_LLM_ENDPOINT": azure_api_base,
+            "AGENT_LLM_TOOLS": "TerminalTool,ApplyPatchTool,TaskTrackerTool",
+            "AGENT_LLM_MAX_OUTPUT_TOKENS": "128000",
+            "EFFECTIVE_CONTEXT_WINDOW": "128000",
+            "AGENT_LLM_RESPONSES_API": "true",
+            "AZURE_API_VERSION": "2025-03-01-preview",
+            "AZURE_AD_TOKEN": azure_ad_token,
+            "AZURE_API_BASE": azure_api_base,
+        },
     }
 
     if model_name not in model_configs:

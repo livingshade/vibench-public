@@ -54,6 +54,7 @@ CLOSED_MODELS = [
     "GPT_5.4_mini",
     "GEMINI3_1_PRO",
     "azure_gpt_5.4",
+    "azure_gpt_5.4_pro",
 ]
 
 # Aliases for --models (expand "open" / "closed" to model lists)

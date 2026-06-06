@@ -12,6 +12,7 @@ from openhands.sdk.context.prompts.prompt import render_template
 from environment import setup_environment, AgentEnvironmentConfig
 from tools import register_tools, get_tools
 from models import ZERO_TO_ONE, FEATURE_BUILDING
+from telemetry import TelemetryTracker
 
 def get_main_llm(environment: AgentEnvironmentConfig, usage_id: str) -> LLM:
     reasoning_effort = environment.agent_llm_reasoning_effort or "high"
@@ -167,6 +168,10 @@ if __name__ == "__main__":
         max_iteration_per_run=max_iterations,
     )
     # Send a message and let the agent run
+    tracker = TelemetryTracker()
     conversation.send_message(kickoff_message)
 
+    tracker.start()
     conversation.run()
+    tracker.stop()
+    tracker.dump(conversation)

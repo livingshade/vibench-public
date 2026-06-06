@@ -8,6 +8,7 @@ from openhands.sdk import Agent
 # Use relative imports since we're running from within the agent directory
 from environment import setup_environment, AgentEnvironmentConfig
 from tools import register_tools, get_tools
+from telemetry import TelemetryTracker
 
 def get_main_llm(environment: AgentEnvironmentConfig, usage_id: str) -> LLM:
     return LLM(
@@ -50,10 +51,14 @@ if __name__ == "__main__":
         agent=agent, workspace="/app", persistence_dir="/agent-traces-seeding/"
     )
     # Send a message and let the agent run
+    tracker = TelemetryTracker()
     conversation.send_message("""\
 Please start seeding the application in strict accordance with the parameters specified in the system prompt. Call the `finish_setup` when you are completed with your task.""")
 
+    tracker.start()
     conversation.run()
+    tracker.stop()
+    tracker.dump(conversation, output_path="/agent-traces-seeding/telemetry.json")
 
     if os.path.exists("/setup-finished.json"):
         with open("/setup-finished.json", "r") as f:
